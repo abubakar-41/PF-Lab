@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Programming Fundamentals Lab </title>
+    <style>
+        :root {
+            --primary: #0a66c2;
+            --primary-dark: #004182;
+            --bg: #f3f2ef;
+            --card-bg: #ffffff;
+            --text: #191919;
+            --text-light: #666666;
+            --correct: #2e7d32;
+            --correct-bg: #e8f5e9;
+            --incorrect: #c62828;
+            --incorrect-bg: #ffebee;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            align-items: center;
+        }
+
+        .percentage-badge {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: #f0f2f5;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e4e6eb;
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        .mcq-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover:not(.disabled) {
+            background-color: #f5f5f5;
+        }
+
+        .option-item.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct) !important;
+            color: var(--correct) !important;
+            font-weight: 600;
+        }
+
+        .option-item.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect) !important;
+            color: var(--incorrect) !important;
+            font-weight: 600;
+        }
+
+        .option-item.disabled {
+            cursor: default;
+        }
+
+        .opt-letter {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <h1> Programming Fundamentals Lab </h1>
+            <div class="stats-bar">
+                 <span>Score: <span id="page-percentage" class="percentage-badge">0%</span></span>
+                 <span>Page Score: <span id="page-score">0</span> / <span id="page-total">50</span></span>
+                 <span>Overall: <span id="overall-score">0</span> / <span id="total-mcqs-count">351</span></span> 
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="pagination">
+            <div class="pagination-buttons">
+                <button class="btn" id="prev-btn" onclick="prevPage()">Previous</button>
+                <button class="btn" id="next-btn" onclick="nextPage()">Next</button>
+            </div>
+            <div class="pagination-buttons">
+                <button class="btn btn-secondary" onclick="resetCurrentPage()">Reset Options</button>
+                <button class="btn btn-secondary" onclick="shuffleCurrentPage()">Shuffle Page</button>
+            </div>
+            <div>
+                <label for="page-select"><strong>Page: </strong></label>
+                <select id="page-select" onchange="goToPage(this.value)">
+                    <option value="1">Page 1 (Q1 - 50)</option>
+                    <option value="2">Page 2 (Q51 - 100)</option>
+                    <option value="3">Page 3 (Q101 - 150)</option>
+                    <option value="4">Page 4 (Q151 - 200)</option>
+                    <option value="5">Page 5 (Q201 - 250)</option>
+                    <option value="6">Page 6 (Q251 - 300)</option>
+                    <option value="7">Page 7 (Q301 - 350)</option>
+                    <option value="8">Page 8 (Q351)</option>
+                    
+                </select>
+            </div>
+        </div>
+
+        <div id="quiz-container"></div>
+
+        <div class="pagination">
+            <div class="pagination-buttons">
+                <button class="btn" id="prev-btn-bottom" onclick="prevPage()">Previous</button>
+                <button class="btn" id="next-btn-bottom" onclick="nextPage()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Raw Master Array (Place all your MCQs here)
+        const rawMcqData = [
+
+{ "id": 1, "q": "Which phase of a C++ program expands macros before compilation?", "options": ["Linking", "Loading", "Preprocessing", "Execution"], "ans": "C" },
+  { "id": 2, "q": "Which statement correctly accesses cout without using namespace std;?", "options": ["namespace::cout<<\"Hello\";", "std::cout<<\"Hello\";", "using::cout<<\"Hello\";", "cout::std<<\"Hello\";"], "ans": "B" },
+  { "id": 3, "q": "Which component combines object files to create an executable program?", "options": ["Compiler", "Linker", "Loader", "Editor"], "ans": "B" },
+  { "id": 4, "q": "Which directive includes the iostream library?", "options": ["include<iostream>", "#include<iostream>", "using<iostream>", "library<iostream>"], "ans": "B" },
+  { "id": 5, "q": "Which escape sequence moves the cursor to the next line?", "options": ["\\t", "\\a", "\\n", "\\b"], "ans": "C" },
+  { "id": 6, "q": "Which stream is mainly used to display normal output?", "options": ["cin", "cerr", "cout", "clog"], "ans": "C" },
+  { "id": 7, "q": "Which statement correctly explains namespaces?", "options": ["They increase execution speed.", "They prevent name conflicts.", "They create objects.", "They replace header files."], "ans": "B" },
+  { "id": 8, "q": "Which phase reports most syntax errors?", "options": ["Linking", "Compilation", "Loading", "Execution"], "ans": "B" },
+  { "id": 9, "q": "Which statement displays both text and a variable age?", "options": ["cout<<\"Age:\"<<age;", "cout>>\"Age:\"<<age;", "cin<<\"Age:\"<<age;", "display<<\"Age:\"<<age;"], "ans": "A" },
+  { "id": 10, "q": "Which statement best describes OOP?", "options": ["Programs are divided into functions only.", "Programs are organized around objects and classes.", "Programs execute line by line only.", "Programs cannot reuse code."], "ans": "B" },
+  { "id": 11, "q": "Which declaration is valid?", "options": ["int total_marks;", "int total-marks;", "int 2marks;", "int float;"], "ans": "A" },
+  { "id": 12, "q": "Which data type stores only true or false values?", "options": ["int", "char", "bool", "float"], "ans": "C" },
+  { "id": 13, "q": "Which keyword declares a constant variable?", "options": ["static", "fixed", "const", "define"], "ans": "C" },
+  { "id": 14, "q": "Which declaration correctly stores a decimal value?", "options": ["float marks=95.5;", "int marks=95.5;", "char marks=95.5;", "bool marks=95.5;"], "ans": "A" },
+  { "id": 15, "q": "Which declaration initializes multiple integer variables correctly?", "options": ["int a=5,b=10;", "int a,b=5,10;", "int=5 a,b;", "int a=5;b=10;"], "ans": "A" },
+  { "id": 16, "q": "What is the output of cout<<sizeof(char);?", "options": ["0", "1", "2", "Depends on compiler"], "ans": "B" },
+  { "id": 17, "q": "Which assignment is valid?", "options": ["int x='A';", "char ch=65.5;", "bool b=2.5;", "float f=\"5.2\";"], "ans": "A" },
+  { "id": 18, "q": "Which operator has the highest precedence?", "options": ["+", "*", "&&", "||"], "ans": "B" },
+  { "id": 19, "q": "What is the output of cout<<17%5;?", "options": ["2", "3", "4", "5"], "ans": "A" },
+  { "id": 20, "q": "Which operator checks whether two values are equal?", "options": ["=", "==", "!=", "<="], "ans": "B" },
+  { "id": 21, "q": "What is the output of int a=4; cout<<++a;?", "options": ["4", "5", "6", "Error"], "ans": "B" },
+  { "id": 22, "q": "What is the output of int a=4; cout<<a++;?", "options": ["4", "5", "3", "Error"], "ans": "A" },
+  { "id": 23, "q": "Which expression checks whether x lies between 10 and 20 inclusive?", "options": ["x>=10||x<=20", "x>=10&&x<=20", "x>10||x<20", "x==10&&20"], "ans": "B" },
+  { "id": 24, "q": "Find the error in int 1num=10;.", "options": ["Missing semicolon", "Variable name starts with a digit", "Missing assignment operator", "No error"], "ans": "B" },
+  { "id": 25, "q": "Find the error in cout<<Hello;.", "options": ["Hello should be inside double quotes", "cout is incorrect", "Missing namespace", "No error"], "ans": "A" },
+  { "id": 26, "q": "Which statement executes only when a condition is true?", "options": ["switch", "if", "for", "while"], "ans": "B" },
+  { "id": 27, "q": "Which block executes when the if condition is false?", "options": ["while", "else", "case", "default"], "ans": "B" },
+  { "id": 28, "q": "Which statement is best when checking several ranges of marks?", "options": ["switch", "if-else-if ladder", "while", "do-while"], "ans": "B" },
+  { "id": 29, "q": "Which statement is true about switch?", "options": ["It supports floating-point case labels.", "Case labels must be constant expressions.", "It evaluates conditions using logical operators.", "It always requires default."], "ans": "B" },
+  { "id": 30, "q": "Which keyword prevents fall-through in a switch statement?", "options": ["stop", "break", "continue", "return"], "ans": "B" },
+  { "id": 31, "q": "What is the output? int x=8; if(x>5) cout<<\"A\"; else cout<<\"B\";", "options": ["A", "B", "AB", "Error"], "ans": "A" },
+  { "id": 32, "q": "What is the output? int x=5; if(x<3) cout<<\"A\"; else cout<<\"B\";", "options": ["A", "B", "AB", "Error"], "ans": "B" },
+  { "id": 33, "q": "What is the output? int x=6; if(x%2==0) cout<<\"Even\"; else cout<<\"Odd\";", "options": ["Odd", "Even", "Error", "No output"], "ans": "B" },
+  { "id": 34, "q": "What is the output? int x=5; if(x>2) if(x<10) cout<<\"Yes\"; else cout<<\"No\";", "options": ["Yes", "No", "YesNo", "Error"], "ans": "A" },
+  { "id": 35, "q": "Find the error in if(x=5) cout<<\"Yes\";.", "options": ["Missing braces", "Assignment operator used instead of comparison", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 36, "q": "Which operator is used in the conditional (ternary) operator?", "options": ["::", "?:", "&&", "->"], "ans": "B" },
+  { "id": 37, "q": "Which expression returns the larger value using the ternary operator?", "options": ["a>b?a:b", "a>b:b?a", "a>b?a>b", "a?b:a"], "ans": "A" },
+  { "id": 38, "q": "Which statement is most suitable for displaying the day of the week using numbers 1 to 7?", "options": ["if", "switch", "while", "do-while"], "ans": "B" },
+  { "id": 39, "q": "Which condition correctly checks whether marks are between 50 and 100?", "options": ["marks>=50&&marks<=100", "marks>=50||marks<=100", "marks==50&&100", "marks<50&&marks>100"], "ans": "A" },
+  { "id": 40, "q": "What is the output? int a=10,b=20; cout<<(a>b?\"A\":\"B\");", "options": ["A", "B", "AB", "Error"], "ans": "B" },
+  { "id": 41, "q": "What is the output? int n=0; if(!n) cout<<\"Zero\";", "options": ["Zero", "0", "Error", "No output"], "ans": "A" },
+  { "id": 42, "q": "Find the error in switch(x){case 1: cout<<\"One\"; case 2 cout<<\"Two\";}", "options": ["Missing break after case 1", "Missing colon after case 2", "Missing braces", "No error"], "ans": "B" },
+  { "id": 43, "q": "Which statement executes if no case matches in a switch statement?", "options": ["else", "default", "break", "continue"], "ans": "B" },
+  { "id": 44, "q": "Which statement is preferable when checking a menu with fixed integer choices?", "options": ["switch", "if-else-if", "while", "do-while"], "ans": "A" },
+  { "id": 45, "q": "What is the output? int x=3; if(x>5) cout<<\"A\"; else if(x>2) cout<<\"B\"; else cout<<\"C\";", "options": ["A", "B", "C", "Error"], "ans": "B" },
+  { "id": 46, "q": "Which keyword is optional in a switch statement?", "options": ["case", "break", "default", "switch"], "ans": "C" },
+  { "id": 47, "q": "What is the output? int x=2; switch(x){case 1: cout<<\"A\"; break; case 2: cout<<\"B\"; break; default: cout<<\"C\";}", "options": ["A", "B", "C", "BC"], "ans": "B" },
+  { "id": 48, "q": "Which statement is used to terminate the execution of the current case in a switch?", "options": ["exit", "stop", "break", "continue"], "ans": "C" },
+  { "id": 49, "q": "Which condition correctly checks whether a number is divisible by both 2 and 3?", "options": ["n%2==0||n%3==0", "n%2==0&&n%3==0", "n%6==1", "n==2&&3"], "ans": "B" },
+  { "id": 50, "q": "Which decision-making statement can replace a long chain of else-if statements when comparing one variable with constant values?", "options": ["while", "switch", "do-while", "for"], "ans": "B" },
+  { "id": 51, "q": "A university portal should display “Pass” only when marks are at least 50; which condition is correct?", "options": ["marks>50", "marks>=50", "marks==50", "marks<=50"], "ans": "B" },
+  { "id": 52, "q": "Which statement is most suitable for validating whether a password length is between 8 and 16 characters?", "options": ["if(len>=8 && len<=16)", "if(len>=8 || len<=16)", "switch(len)", "while(len)"], "ans": "A" },
+  { "id": 53, "q": "What is the output of int x=7; cout<<(x%2==0 ? \"Even\" : \"Odd\");?", "options": ["Even", "Odd", "7", "Error"], "ans": "B" },
+  { "id": 54, "q": "Find the logical error in if(age=18) cout<<\"Adult\";.", "options": ["Missing semicolon", "Assignment operator used instead of comparison", "Missing braces", "cout cannot print strings"], "ans": "B" },
+  { "id": 55, "q": "A menu-driven calculator with options 1–5 is best implemented using which statement?", "options": ["if", "switch", "while", "do-while"], "ans": "B" },
+  { "id": 56, "q": "Which statement executes when none of the switch cases match?", "options": ["else", "default", "continue", "return"], "ans": "B" },
+  { "id": 57, "q": "What is the output of int x=10; if(x>5) if(x<8) cout<<\"A\"; else cout<<\"B\";?", "options": ["A", "B", "AB", "No output"], "ans": "B" },
+  { "id": 58, "q": "A bank system should apply a discount only when a customer is both a member and has purchases above 5000; which operator is required?", "options": ["||", "&&", "!", "%"], "ans": "B" },
+  { "id": 59, "q": "What is the output of int n=0; if(!n) cout<<\"Zero\";?", "options": ["0", "Zero", "Error", "No output"], "ans": "B" },
+  { "id": 60, "q": "Which statement is true about the ternary operator?", "options": ["It replaces all loops.", "It is used for simple if-else expressions.", "It works only with integers.", "It cannot return values."], "ans": "B" },
+  { "id": 61, "q": "How many times does for(int i=0;i<5;i++) execute?", "options": ["4", "5", "6", "Infinite"], "ans": "B" },
+  { "id": 62, "q": "What is the output of for(int i=1;i<=4;i++) cout<<i*i<<\" \";?", "options": ["1 2 3 4", "1 4 9 16", "2 4 6 8", "1 8 27 64"], "ans": "B" },
+  { "id": 63, "q": "A teacher wants to print roll numbers from 1 to 100; which loop is most appropriate?", "options": ["switch", "for", "if", "ternary"], "ans": "B" },
+  { "id": 64, "q": "What is the output of int i=1; while(i<=3){cout<<i; i+=1;}?", "options": ["012", "123", "321", "Infinite"], "ans": "B" },
+  { "id": 65, "q": "Which loop is preferable when the number of iterations is not known in advance?", "options": ["for", "while", "switch", "goto"], "ans": "B" },
+  { "id": 66, "q": "What is the output of int i=5; while(i>0){cout<<i; i-=2;}?", "options": ["531", "542", "54321", "52"], "ans": "A" },
+  { "id": 67, "q": "A program should repeatedly ask for input until the user enters -1; which structure is most suitable?", "options": ["switch", "while", "if", "namespace"], "ans": "B" },
+  { "id": 68, "q": "What is the output of int i=1; do{cout<<i; i++;}while(i<=3);?", "options": ["123", "012", "321", "Infinite"], "ans": "A" },
+  { "id": 69, "q": "Which statement about do-while is correct?", "options": ["It may execute zero times.", "It always executes at least once.", "It cannot contain conditions.", "It is identical to switch."], "ans": "B" },
+  { "id": 70, "q": "Find the error in for(int i=0;i<10;i) cout<<i;.", "options": ["Missing braces", "Missing increment operator", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 71, "q": "What is the output of for(int i=2;i<=10;i+=2) cout<<i<<\" \";?", "options": ["2 4 6 8 10", "1 3 5 7 9", "2 4 6 8", "10 8 6 4 2"], "ans": "A" },
+  { "id": 72, "q": "A shopping receipt should stop printing when an invalid item code is found; which statement should be used?", "options": ["continue", "break", "return", "default"], "ans": "B" },
+  { "id": 73, "q": "What is the output of for(int i=1;i<=5;i++){ if(i==3) break; cout<<i; }?", "options": ["12345", "12", "345", "1245"], "ans": "B" },
+  { "id": 74, "q": "What is the output of for(int i=1;i<=5;i++){ if(i==3) continue; cout<<i; }?", "options": ["12345", "1245", "345", "12"], "ans": "B" },
+  { "id": 75, "q": "Which statement skips only the current iteration of a loop?", "options": ["break", "continue", "exit", "stop"], "ans": "B" },
+  { "id": 76, "q": "What is the output of int sum=0; for(int i=1;i<=4;i++) sum+=i; cout<<sum;?", "options": ["4", "8", "10", "16"], "ans": "C" },
+  { "id": 77, "q": "A payroll system needs to calculate the total salary of 12 employees; which loop is most appropriate?", "options": ["do-while", "while", "for", "switch"], "ans": "C" },
+  { "id": 78, "q": "What is the output of for(int i=1;i<=3;i++) for(int j=1;j<=2;j++) cout<<j;?", "options": ["121212", "112233", "122122", "123123"], "ans": "A" },
+  { "id": 79, "q": "How many total iterations occur in for(int i=1;i<=3;i++) for(int j=1;j<=4;j++) x++;?", "options": ["7", "12", "16", "24"], "ans": "B" },
+  { "id": 80, "q": "Which loop variable changes fastest in nested loops?", "options": ["Outer loop variable", "Inner loop variable", "Both change together", "None"], "ans": "B" },
+  { "id": 81, "q": "What is the output of for(int i=1;i<=3;i++){ for(int j=1;j<=i;j++) cout<<\"\"; cout<<\"|\"; }?", "options": ["|||", "|||", "|||", "******|"], "ans": "A" },
+  { "id": 82, "q": "A pattern-printing program usually requires which concept?", "options": ["Recursion only", "Nested loops", "File handling", "switch only"], "ans": "B" },
+  { "id": 83, "q": "What is the output of int i=0; while(i<5){ cout<<i; i+=2; }?", "options": ["01234", "024", "135", "Infinite"], "ans": "B" },
+  { "id": 84, "q": "Find the error in while(i<5); { cout<<i; i++; }.", "options": ["Missing braces", "Semicolon after while condition", "Missing increment", "No error"], "ans": "B" },
+  { "id": 85, "q": "What is the output of for(int i=1;i<=5;i+=2) cout<<i;?", "options": ["135", "12345", "24", "531"], "ans": "A" },
+  { "id": 86, "q": "A system should display only even employee IDs from 1 to 10; which condition is correct?", "options": ["i%2==1", "i%2==0", "i/2==0", "i>2"], "ans": "B" },
+  { "id": 87, "q": "What is the output of for(int i=0;i<4;i++) cout<<i%2;?", "options": ["0101", "1010", "1111", "0000"], "ans": "A" },
+  { "id": 88, "q": "A game should repeat until the player chooses Exit from the menu; which structure is most suitable?", "options": ["if", "switch only", "do-while", "ternary"], "ans": "C" },
+  { "id": 89, "q": "What is the output of int count=0; for(int i=1;i<=5;i++) if(i%2==1) count++; cout<<count;?", "options": ["2", "3", "4", "5"], "ans": "B" },
+  { "id": 90, "q": "Which loop is commonly used for traversing an array using indexes?", "options": ["switch", "for", "if", "goto"], "ans": "B" },
+  { "id": 91, "q": "What is the output of int i=4; do{ cout<<i; i--; }while(i>2);?", "options": ["43", "432", "321", "4"], "ans": "A" },
+  { "id": 92, "q": "A login program should allow at most 3 attempts; which loop is easiest to control with a counter?", "options": ["for", "switch", "if", "namespace"], "ans": "A" },
+  { "id": 93, "q": "What is the output of for(int i=1;i<=3;i++) cout<<i<<\"A\";?", "options": ["A1A2A3", "1A2A3A", "1A23A", "123A"], "ans": "B" },
+  { "id": 94, "q": "Find the error in do cout<<i; while(i<5);.", "options": ["Missing braces around the do body", "Missing semicolon after while", "while cannot be used with do", "No error"], "ans": "A" },
+  { "id": 95, "q": "A program should ignore negative numbers but continue processing the remaining inputs; which statement is most suitable?", "options": ["break", "continue", "return", "exit"], "ans": "B" },
+{ "id": 96, "q": "What is the output of for(int i=1;i<=3;i++){ for(int j=1;j<=2;j++) cout<<i; }?", "options": ["123123", "112233", "121212", "122333"], "ans": "B" },
+  { "id": 97, "q": "What is the output of int s=1; for(int i=1;i<=3;i++) s*=i; cout<<s;?", "options": ["3", "6", "9", "12"], "ans": "B" },
+  { "id": 98, "q": "A student enters marks for 5 subjects and the program must compute the average after all inputs; which loop is most appropriate?", "options": ["while(true)", "for", "switch", "goto"], "ans": "B" },
+  { "id": 99, "q": "What is the output of for(int i=5;i>=1;i--) if(i!=3) cout<<i;?", "options": ["54321", "5421", "521", "4321"], "ans": "B" },
+  { "id": 100, "q": "Which statement about nested loops is correct?", "options": ["The inner loop completes all its iterations for each iteration of the outer loop.", "The outer loop completes first.", "Nested loops cannot use the same data type.", "Nested loops are only used with arrays."], "ans": "A" },
+  { "id": 101, "q": "What is the output of int i=1; while(i<=3){ cout<<i+2; i++; }?", "options": ["123", "234", "345", "456"], "ans": "C" },
+  { "id": 102, "q": "Which function component specifies the function name, return type, and parameters before its definition?", "options": ["Function call", "Function prototype", "Function body", "Function argument"], "ans": "B" },
+  { "id": 103, "q": "Which statement correctly declares a function that returns an integer and accepts two integer parameters?", "options": ["int sum(int, int);", "sum(int, int);", "int sum(int int);", "function int sum(int, int);"], "ans": "A" },
+  { "id": 104, "q": "What is the output of int square(int n){return n*n;} cout<<square(4);?", "options": ["8", "16", "4", "Error"], "ans": "B" },
+  { "id": 105, "q": "Find the error in void display(); { cout<<\"Hello\"; }.", "options": ["Missing semicolon", "Unnecessary semicolon before function body", "Missing return statement", "No error"], "ans": "B" },
+  { "id": 106, "q": "Which keyword returns a value from a function?", "options": ["break", "exit", "return", "continue"], "ans": "C" },
+  { "id": 107, "q": "A programmer wants to divide a large program into smaller reusable blocks; what should be used?", "options": ["Loops", "Functions", "Arrays", "Switch statements"], "ans": "B" },
+  { "id": 108, "q": "Which of the following is a valid function call?", "options": ["int add();", "add(5,10);", "return add();", "function add();"], "ans": "B" },
+  { "id": 109, "q": "What is the output of int add(int a,int b){return a+b;} cout<<add(3,5);?", "options": ["15", "8", "35", "Error"], "ans": "B" },
+  { "id": 110, "q": "Which function type does not return any value?", "options": ["int", "float", "void", "char"], "ans": "C" },
+  { "id": 111, "q": "Find the error in int sum(){ cout<<\"Hello\"; }.", "options": ["Missing semicolon", "Function should return an integer value", "Missing braces", "No error"], "ans": "B" },
+  { "id": 112, "q": "What is the output of void fun(){cout<<\"PF\";} int main(){fun();}", "options": ["PF", "fun", "Error", "No output"], "ans": "A" },
+  { "id": 113, "q": "Which parameter receives the value during a function call?", "options": ["Actual parameter", "Formal parameter", "Constant parameter", "Local parameter"], "ans": "B" },
+  { "id": 114, "q": "Which values are supplied while calling a function?", "options": ["Formal parameters", "Local variables", "Actual arguments", "Global variables"], "ans": "C" },
+  { "id": 115, "q": "A function should return the average of three numbers; which return type is most appropriate?", "options": ["char", "bool", "float", "void"], "ans": "C" },
+  { "id": 116, "q": "What is the output of int fun(){return 5;} cout<<fun()+2;?", "options": ["5", "7", "2", "Error"], "ans": "B" },
+  { "id": 117, "q": "Which variable is accessible only inside the function where it is declared?", "options": ["Global variable", "Local variable", "Static variable", "Constant"], "ans": "B" },
+  { "id": 118, "q": "Find the error in void display(int); display(){ cout<<\"Hi\"; }.", "options": ["Missing parameter in definition", "Missing return", "Missing semicolon", "No error"], "ans": "A" },
+  { "id": 119, "q": "Which statement about function prototypes is correct?", "options": ["They execute the function.", "They inform the compiler about the function before use.", "They are optional in every program.", "They replace the function definition."], "ans": "B" },
+  { "id": 120, "q": "What is the output of int cube(int x){return x*x*x;} cout<<cube(2);?", "options": ["4", "6", "8", "16"], "ans": "C" },
+  { "id": 121, "q": "Which statement is true about call by value?", "options": ["Original variable changes.", "Copy of the variable is passed.", "Memory address is passed.", "Arrays cannot be passed."], "ans": "B" },
+  { "id": 122, "q": "What is the output of void fun(int x){x+=5;} int a=10; fun(a); cout<<a;?", "options": ["10", "15", "5", "Error"], "ans": "A" },
+  { "id": 123, "q": "Which parameter passing method allows changes in the original variable?", "options": ["Call by Value", "Call by Reference", "Default Argument", "Inline Function"], "ans": "B" },
+  { "id": 124, "q": "Find the error in void swap(int &a,int &b){int t=a;a=b;b=t;} if the programmer calls swap(5,10);.", "options": ["Reference parameters cannot receive constants.", "Missing return statement.", "Reference operator is invalid.", "No error."], "ans": "A" },
+  { "id": 125, "q": "A programmer wants a function to update the original balance after a transaction; which technique should be used?", "options": ["Call by Value", "Call by Reference", "Recursive Function", "Inline Function"], "ans": "B" },
+  { "id": 126, "q": "Which statement correctly describes a recursive function?", "options": ["It calls another program.", "It calls itself until a stopping condition is reached.", "It cannot return values.", "It executes only once."], "ans": "B" },
+  { "id": 127, "q": "Which function is executed first when a C++ program starts?", "options": ["start()", "execute()", "main()", "init()"], "ans": "C" },
+  { "id": 128, "q": "Which function feature allows a parameter to receive a value automatically if no argument is passed?", "options": ["Inline function", "Recursive function", "Default argument", "Function prototype"], "ans": "C" },
+  { "id": 129, "q": "Which function call is valid for void display(int x=5);?", "options": ["display();", "display;", "display(void);", "display(default);"], "ans": "A" },
+  { "id": 130, "q": "What is the output of void show(int x=5){cout<<x;} int main(){show();}", "options": ["0", "5", "Error", "Garbage value"], "ans": "B" },
+  { "id": 131, "q": "What is the output of void show(int x=5){cout<<x;} int main(){show(8);}", "options": ["5", "8", "58", "Error"], "ans": "B" },
+  { "id": 132, "q": "Find the error in int sum(int a=5,int b);.", "options": ["Default argument must be the last parameter(s).", "Missing semicolon.", "Return type is incorrect.", "No error."], "ans": "A" },
+  { "id": 133, "q": "Which keyword suggests replacing a function call with its code during compilation?", "options": ["static", "inline", "const", "virtual"], "ans": "B" },
+  { "id": 134, "q": "Which type of function is generally preferred for small and frequently called functions?", "options": ["Recursive", "Inline", "Friend", "Static"], "ans": "B" },
+  { "id": 135, "q": "What is the output of inline int sq(int x){return x*x;} cout<<sq(3);?", "options": ["3", "6", "9", "Error"], "ans": "C" },
+  { "id": 136, "q": "Which statement about inline functions is correct?", "options": ["They always reduce program size.", "They are suitable for small functions.", "They cannot return values.", "They are executed only once."], "ans": "B" },
+  { "id": 137, "q": "Which condition is necessary in every recursive function?", "options": ["Global variable", "Base case", "Inline keyword", "Default argument"], "ans": "B" },
+  { "id": 138, "q": "What is the output of int fact(int n){if(n==1)return 1; return n*fact(n-1);} cout<<fact(3);?", "options": ["3", "6", "9", "27"], "ans": "B" },
+  { "id": 139, "q": "What is the output of int sum(int n){if(n==0)return 0; return n+sum(n-1);} cout<<sum(4);?", "options": ["4", "6", "10", "24"], "ans": "C" },
+  { "id": 140, "q": "Find the error in int fun(){fun();}.", "options": ["Missing return statement.", "No base condition for recursion.", "Missing prototype.", "No error."], "ans": "B" },
+  { "id": 141, "q": "A recursive function without a stopping condition may result in:", "options": ["Faster execution", "Infinite recursion", "Automatic termination", "Compilation error only"], "ans": "B" },
+  { "id": 142, "q": "Which function parameter is used when the size of an array is passed separately?", "options": ["Character parameter", "Integer parameter", "Boolean parameter", "Float parameter"], "ans": "B" },
+  { "id": 143, "q": "Which function prototype correctly accepts an integer array and its size?", "options": ["void display(int arr[], int n);", "void display(int n, arr[]);", "display(int arr);", "void display(array);"], "ans": "A" },
+  { "id": 144, "q": "Which statement is true about passing arrays to functions?", "options": ["The entire array is copied.", "Changes inside the function affect the original array.", "Arrays cannot be passed.", "Arrays must be global."], "ans": "B" },
+  { "id": 145, "q": "What is the output of void inc(int a[]){a[0]++;} int x[]={5,6}; inc(x); cout<<x[0];?", "options": ["5", "6", "7", "Error"], "ans": "B" },
+  { "id": 146, "q": "A programmer wants to calculate the sum of an array using a function. What should also be passed besides the array?", "options": ["Array address only", "Array size", "Return type", "Namespace"], "ans": "B" },
+  { "id": 147, "q": "Which statement is correct for a function returning a float value?", "options": ["float avg();", "void avg();", "avg(float);", "return float avg();"], "ans": "A" },
+  { "id": 148, "q": "Which of the following is NOT an advantage of using functions?", "options": ["Code reusability", "Better readability", "Reduced program modularity", "Easier debugging"], "ans": "C" },
+  { "id": 149, "q": "Find the error in void display(int a[]) { cout<<a; } if the programmer intends to print all elements.", "options": ["Arrays cannot be passed to functions.", "A loop is required to print each element.", "cout cannot display arrays.", "Function should return int."], "ans": "B" },
+  { "id": 150, "q": "A programmer wants the same function to print student marks from different arrays. Which concept is most suitable?", "options": ["Functions", "goto", "switch", "Macros"], "ans": "A" },
+  { "id": 151, "q": "Which statement best describes the purpose of functions in C++?", "options": ["They increase the number of variables.", "They divide a program into smaller reusable modules.", "They replace loops.", "They remove the need for decision-making statements."], "ans": "B" },
+  { "id": 152, "q": "Which statement correctly declares an integer array of 10 elements?", "options": ["int arr(10);", "int arr[10];", "array int arr[10];", "int[10] arr;"], "ans": "B" },
+  { "id": 153, "q": "Which index represents the first element of an array?", "options": ["1", "0", "-1", "Depends on array size"], "ans": "B" },
+  { "id": 154, "q": "Which index accesses the last element of an array arr[5]?", "options": ["arr[5]", "arr[4]", "arr[3]", "arr[0]"], "ans": "B" },
+  { "id": 155, "q": "What is the output of int a[]={2,4,6,8}; cout<<a[2];?", "options": ["2", "4", "6", "8"], "ans": "C" },
+  { "id": 156, "q": "What is the output of int a[4]={5,10,15,20}; cout<<a[0]+a[3];?", "options": ["20", "25", "30", "35"], "ans": "B" },
+  { "id": 157, "q": "Find the error in int arr[5]; cout<<arr[5];.", "options": ["Invalid declaration", "Array index is out of bounds", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 158, "q": "Which loop is commonly used to traverse all elements of an array?", "options": ["switch", "for", "if", "goto"], "ans": "B" },
+  { "id": 159, "q": "What is the output of int a[]={1,2,3}; for(int i=0;i<3;i++) cout<<a[i];?", "options": ["123", "321", "012", "Error"], "ans": "A" },
+  { "id": 160, "q": "Which statement initializes all elements of an integer array to zero?", "options": ["int arr[5]={0};", "int arr[5];", "int arr[]={};", "array arr[5];"], "ans": "A" },
+  { "id": 161, "q": "How many elements are stored in int marks[8];?", "options": ["7", "8", "9", "Depends on input"], "ans": "B" },
+  { "id": 162, "q": "What is the output of int a[]={3,6,9}; cout<<a[1]*2;?", "options": ["6", "9", "12", "18"], "ans": "C" },
+  { "id": 163, "q": "Which statement correctly inputs array elements?", "options": ["cin>>arr;", "for(int i=0;i<5;i++) cin>>arr[i];", "cin>>arr[];", "input(arr);"], "ans": "B" },
+  { "id": 164, "q": "A programmer wants to store marks of 50 students. Which is the best choice?", "options": ["50 separate variables", "One integer array", "One float variable", "A switch statement"], "ans": "B" },
+  { "id": 165, "q": "Find the error in for(int i=0;i<=5;i++) cout<<arr[i]; if arr has 5 elements.", "options": ["Missing braces", "Loop accesses one extra element", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 166, "q": "What is the output of int a[]={5,7,9}; cout<<a[0]+a[1]+a[2];?", "options": ["12", "16", "21", "27"], "ans": "C" },
+  { "id": 167, "q": "Which operator is used to access an array element?", "options": ["()", "[]", "{}", "<>"], "ans": "B" },
+  { "id": 168, "q": "What is the output of int a[5]={1,2}; cout<<a[3];?", "options": ["Garbage value", "0", "3", "Error"], "ans": "B" },
+  { "id": 169, "q": "Which statement is true about arrays?", "options": ["All elements can have different data types.", "Array elements are stored in contiguous memory locations.", "Array size changes automatically.", "Array indices start from 1."], "ans": "B" },
+  { "id": 170, "q": "What is the output of int a[]={4,8,12}; a[1]=10; cout<<a[1];?", "options": ["8", "10", "12", "Error"], "ans": "B" },
+  { "id": 171, "q": "A programmer needs to calculate the average of 100 marks. Which approach is better?", "options": ["Use 100 variables", "Use one array and a loop", "Use only if statements", "Use a switch statement"], "ans": "B" },
+  { "id": 172, "q": "What is the output of int a[]={2,4,6}; for(int i=2;i>=0;i--) cout<<a[i];?", "options": ["246", "642", "264", "Error"], "ans": "B" },
+  { "id": 173, "q": "Which statement correctly finds the number of elements in int a[6];?", "options": ["sizeof(a)", "sizeof(a)/sizeof(a[0])", "length(a)", "count(a)"], "ans": "B" },
+  { "id": 174, "q": "What is the output of int a[]={1,3,5,7}; int sum=0; for(int i=0;i<4;i++) sum+=a[i]; cout<<sum;?", "options": ["14", "15", "16", "17"], "ans": "C" },
+  { "id": 175, "q": "Find the error in int arr[4]={1,2,3,4,5};.", "options": ["Missing semicolon", "Too many initializers", "Invalid data type", "No error"], "ans": "B" },
+  { "id": 176, "q": "A teacher wants to store quiz marks of an entire class and calculate the highest mark later. Which data structure is most appropriate?", "options": ["Character variable", "Integer array", "Boolean variable", "Switch statement"], "ans": "B" },
+  { "id": 177, "q": "What is the output of int add(int a,int b){return a+b;} int main(){cout<<add(5,3);}", "options": ["53", "8", "15", "Error"], "ans": "B" },
+  { "id": 178, "q": "What is the output of void display(){cout<<\"C++\";} int main(){display();display();}", "options": ["C++", "C++C++", "C++ C++", "Error"], "ans": "B" },
+  { "id": 179, "q": "What is the output of int square(int n){return n*n;} int main(){int x=4; cout<<square(x+1);}", "options": ["16", "25", "20", "Error"], "ans": "B" },
+  { "id": 180, "q": "What is the output of void change(int x){x=20;} int main(){int a=10; change(a); cout<<a;}", "options": ["10", "20", "30", "Error"], "ans": "A" },
+  { "id": 181, "q": "What is the output of void change(int &x){x=x+5;} int main(){int a=10; change(a); cout<<a;}", "options": ["10", "15", "5", "Error"], "ans": "B" },
+  { "id": 182, "q": "What is the output of int fun(int n){if(n==0) return 0; return n+fun(n-1);} int main(){cout<<fun(3);}", "options": ["3", "5", "6", "9"], "ans": "C" },
+  { "id": 183, "q": "What is the output of int fact(int n){if(n==1) return 1; return n*fact(n-1);} int main(){cout<<fact(4);}", "options": ["10", "16", "24", "120"], "ans": "C" },
+  { "id": 184, "q": "What is the output of void print(int n){if(n==0) return; cout<<n<<\" \"; print(n-1);} int main(){print(3);}", "options": ["1 2 3", "3 2 1", "3 2", "0 1 2 3"], "ans": "B" },
+  { "id": 185, "q": "A programmer wants a function to increase the original salary variable without returning a value; which parameter type should be used?", "options": ["Call by Value", "Call by Reference", "Default Argument", "Inline Function"], "ans": "B" },
+  { "id": 186, "q": "Find the error in int sum(int a,int b){cout<<a+b;} int main(){cout<<sum(2,3);}", "options": ["Missing semicolon", "Function should return an integer value", "sum() cannot print values", "No error"], "ans": "B" },
+  { "id": 187, "q": "Which statement correctly declares and initializes an integer array with values 10, 20, 30?", "options": ["int arr[3]={10,20,30};", "int arr(3)={10,20,30};", "array arr[3]={10,20,30};", "int arr={10,20,30};"], "ans": "A" },
+  { "id": 188, "q": "What is the output of int arr[]={5,10,15,20}; cout<<arr[1]+arr[2];?", "options": ["20", "25", "30", "35"], "ans": "B" },
+  { "id": 189, "q": "What is the output of int arr[]={2,4,6,8}; for(int i=0;i<4;i++) if(arr[i]>5) cout<<arr[i]<<\" \";?", "options": ["2 4", "6 8", "2 4 6", "4 6 8"], "ans": "B" },
+  { "id": 190, "q": "Find the error in int arr[5]; for(int i=1;i<=5;i++) cin>>arr[i];.", "options": ["Array indices should start from 0 and end at 4", "Missing braces", "Missing semicolon", "No error"], "ans": "A" },
+  { "id": 191, "q": "Which loop is most suitable for finding the maximum element of an array?", "options": ["if", "switch", "for", "do-while"], "ans": "C" },
+  { "id": 192, "q": "A teacher wants to calculate the average marks of 40 students stored in an array; which approach is most appropriate?", "options": ["Use a loop to calculate the total, then divide by 40", "Use 40 separate variables", "Use a switch statement", "Use recursion only"], "ans": "A" },
+  { "id": 193, "q": "What is the output of int arr[]={1,3,5,7}; int sum=0; for(int i=0;i<4;i++) sum+=arr[i]; cout<<sum;?", "options": ["12", "14", "16", "18"], "ans": "C" },
+  { "id": 194, "q": "What is the output of int arr[]={9,8,7}; arr[2]=arr[0]; cout<<arr[2];?", "options": ["7", "8", "9", "Error"], "ans": "C" },
+  { "id": 195, "q": "Which statement correctly accesses the last element of int marks[20];?", "options": ["marks[20]", "marks[19]", "marks[18]", "marks[0]"], "ans": "B" },
+  { "id": 196, "q": "Find the error in int arr[4]={2,4,6,8}; cout<<arr[-1];.", "options": ["Negative indexing is invalid", "Missing semicolon", "Invalid initialization", "No error"], "ans": "A" },
+  { "id": 197, "q": "What is the output of int arr[]={10,20,30,40}; for(int i=3;i>=0;i--) cout<<arr[i]<<\" \";?", "options": ["10 20 30 40", "40 30 20 10", "20 30 40", "30 20 10"], "ans": "B" },
+  { "id": 198, "q": "Which function parameter is required when passing an array to a function for processing all elements?", "options": ["Array size", "Character variable", "Boolean value", "Float variable"], "ans": "A" },
+  { "id": 199, "q": "A programmer needs to count how many even numbers exist in an array; what is the best approach?", "options": ["Compare each element using a loop and increment a counter", "Use a switch statement", "Use goto", "Declare another array only"], "ans": "A" },
+  { "id": 200, "q": "What is the output of int arr[5]={1,2}; cout<<arr[2]<<\" \"<<arr[4];?", "options": ["Garbage Garbage", "1 2", "0 0", "Compilation Error"], "ans": "C" },
+  { "id": 201, "q": "Which statement best explains why arrays are preferred over multiple variables for storing student marks?", "options": ["Arrays allow storing multiple values of the same data type using one name and indexed access", "Arrays automatically sort the data", "Arrays can store different data types in one declaration", "Arrays eliminate the need for loops"], "ans": "A" },
+  { "id": 202, "q": "Which statement correctly declares a 2×3 integer array?", "options": ["int arr[2][3];", "int arr(2,3);", "int arr[2,3];", "array arr[2][3];"], "ans": "A" },
+  { "id": 203, "q": "How many elements are stored in int matrix[3][4];?", "options": ["7", "12", "24", "16"], "ans": "B" },
+  { "id": 204, "q": "Which index accesses the first element of a 2D array matrix?", "options": ["matrix[1][1]", "matrix[0][0]", "matrix[1][0]", "matrix[0]"], "ans": "B" },
+  { "id": 205, "q": "What is the output of int a[2][2]={{1,2},{3,4}}; cout<<a[1][0];?", "options": ["1", "2", "3", "4"], "ans": "C" },
+  { "id": 206, "q": "What is the output of int a[2][2]={{5,6},{7,8}}; cout<<a[0][1]+a[1][1];?", "options": ["12", "13", "14", "15"], "ans": "C" },
+  { "id": 207, "q": "Which loop structure is most suitable for reading all elements of a 2D array?", "options": ["Single for loop", "Nested for loops", "while only", "switch"], "ans": "B" },
+  { "id": 208, "q": "Find the error in int a[2][3]; for(int i=0;i<=2;i++) for(int j=0;j<3;j++) cin>>a[i][j];.", "options": ["Inner loop condition is incorrect", "Outer loop accesses an invalid row index", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 209, "q": "Which statement correctly displays all elements of a 2D array?", "options": ["cout<<arr;", "Use nested loops with cout<<arr[i][j];", "cout<<arr[][];", "display(arr);"], "ans": "B" },
+  { "id": 210, "q": "What is the output of int a[2][2]={{2,4},{6,8}}; cout<<a[0][0]+a[1][0];?", "options": ["6", "8", "10", "12"], "ans": "B" },
+  { "id": 211, "q": "Which operator is used to access an element of a 2D array?", "options": ["()", "[]", "{}", "<>"], "ans": "B" },
+  { "id": 212, "q": "A teacher wants to store marks of 5 students in 3 subjects; which declaration is most appropriate?", "options": ["int marks[5];", "int marks[3][5];", "int marks[5][3];", "int marks[15];"], "ans": "C" },
+  { "id": 213, "q": "What is the output of int a[2][3]={{1,2,3},{4,5,6}}; cout<<a[1][2];?", "options": ["3", "4", "5", "6"], "ans": "D" },
+  { "id": 214, "q": "Find the error in cout<<a[2][1]; if a is declared as int a[2][3];.", "options": ["Column index is invalid", "Row index is invalid", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 215, "q": "Which statement correctly initializes all six elements of a 2×3 array?", "options": ["int a[2][3]={1,2,3,4,5,6};", "int a[2][3]={1,2,3};", "int a[2][3]={};", "Both A and C"], "ans": "D" },
+{ "id": 216, "q": "What is the output of int a[2][2]={{1,3},{5,7}}; cout<<a[0][0]*a[1][1];?", "options": ["7", "8", "9", "12"], "ans": "A" },
+  { "id": 217, "q": "Which statement is true about a 2D array?", "options": ["It stores different data types.", "It is an array of arrays.", "It always has three dimensions.", "It uses only one index."], "ans": "B" },
+  { "id": 218, "q": "A programmer wants to print a matrix row by row; which loop arrangement is correct?", "options": ["Single loop", "Nested loops with rows outside and columns inside", "switch statement", "while only"], "ans": "B" },
+  { "id": 219, "q": "What is the output of int a[2][2]={{9,8},{7,6}}; cout<<a[0][0]-a[1][1];?", "options": ["2", "3", "4", "5"], "ans": "B" },
+  { "id": 220, "q": "Find the error in int a[2][2]; cin>>a;.", "options": ["Arrays cannot be declared.", "A 2D array cannot be input directly without loops.", "Missing semicolon.", "No error."], "ans": "B" },
+  { "id": 221, "q": "Which function prototype correctly receives a 2D array with three columns?", "options": ["void display(int a[][]);", "void display(int a[3]);", "void display(int a[][3]);", "void display(int a);"], "ans": "C" },
+  { "id": 222, "q": "Which statement is necessary when passing a 2D array to a function?", "options": ["Row size must always be specified.", "Column size must be specified.", "Both row and column sizes are optional.", "No dimensions are required."], "ans": "B" },
+  { "id": 223, "q": "What is the output of int a[2][2]={{4,5},{6,7}}; a[1][0]=10; cout<<a[1][0];?", "options": ["6", "7", "10", "Error"], "ans": "C" },
+  { "id": 224, "q": "A programmer wants to display every element of a matrix stored in a 2D array; what is the best approach?", "options": ["One for loop", "Nested for loops", "if statement", "switch statement"], "ans": "B" },
+  { "id": 225, "q": "Find the error in for(int i=0;i<2;i++) for(int j=0;j<=2;j++) cout<<a[i][j]; if a is int a[2][2];.", "options": ["Outer loop is incorrect", "Inner loop accesses an invalid column", "Missing braces", "No error"], "ans": "B" },
+  { "id": 226, "q": "Which statement best explains the advantage of a 2D array?", "options": ["It stores only strings.", "It organizes tabular data using rows and columns.", "It automatically sorts data.", "It replaces functions."], "ans": "B" },
+  { "id": 227, "q": "Which condition indicates that a linear search has successfully found the required element?", "options": ["The loop completes without checking any element.", "The current array element matches the search key.", "The array is sorted.", "The first element is greater than the key."], "ans": "B" },
+  { "id": 228, "q": "A programmer needs to search for a student's roll number in an unsorted array. Which searching technique is more appropriate?", "options": ["Binary Search", "Linear Search", "Bubble Sort", "Merge Sort"], "ans": "B" },
+  { "id": 229, "q": "Which statement about Linear Search is correct?", "options": ["It requires the array to be sorted.", "It compares elements one by one until the key is found or the array ends.", "It always checks the middle element first.", "It can search only integer arrays."], "ans": "B" },
+  { "id": 230, "q": "Find the error in a linear search loop: for(int i=0;i<=n;i++) if(arr[i]==key).", "options": ["The comparison operator is incorrect.", "The loop may access one element beyond the array.", "The key should be a float.", "No error."], "ans": "B" },
+  { "id": 231, "q": "If the required element is located at the first index of an array, how many comparisons are needed in Linear Search?", "options": ["0", "1", "n", "Depends on array size only"], "ans": "B" },
+  { "id": 232, "q": "Which condition must be true before applying Binary Search?", "options": ["The array must contain unique values.", "The array must be sorted.", "The array must contain positive numbers only.", "The array size must be even."], "ans": "B" },
+  { "id": 233, "q": "Which variable is recalculated during every iteration of Binary Search?", "options": ["key", "size", "middle index", "first array element"], "ans": "C" },
+  { "id": 234, "q": "In Binary Search, if the search key is greater than the middle element, which part of the array is searched next?", "options": ["Left half", "Right half", "Entire array again", "Random half"], "ans": "B" },
+  { "id": 235, "q": "Find the error in Binary Search: while(low<high).", "options": ["The loop should normally continue while low <= high.", "The middle index is unnecessary.", "high should always be zero.", "No error."], "ans": "A" },
+  { "id": 236, "q": "A university stores student IDs in ascending order and needs to perform thousands of searches daily. Which searching technique is the better choice?", "options": ["Linear Search", "Binary Search", "Sequential Search with nested loops", "switch statement"], "ans": "B" },
+  { "id": 237, "q": "Which stream class is primarily used to write data to a file?", "options": ["ifstream", "ofstream", "fstream", "ostream"], "ans": "B" },
+  { "id": 238, "q": "Which stream class is primarily used to read data from a file?", "options": ["ifstream", "ofstream", "ostream", "cerr"], "ans": "A" },
+  { "id": 239, "q": "Which stream class can perform both input and output operations on a file?", "options": ["ifstream", "ofstream", "fstream", "cin"], "ans": "C" },
+  { "id": 240, "q": "Which header file is required for file handling in C++?", "options": ["<fstream>", "<file>", "<fstreams>", "<iostream.h>"], "ans": "A" },
+  { "id": 241, "q": "Which mode is used to open a file for reading?", "options": ["ios::out", "ios::app", "ios::in", "ios::ate"], "ans": "C" },
+  { "id": 242, "q": "Which mode is used to append new data at the end of an existing file?", "options": ["ios::trunc", "ios::app", "ios::out", "ios::binary"], "ans": "B" },
+  { "id": 243, "q": "Which mode creates a new file for writing and overwrites existing contents?", "options": ["ios::in", "ios::out", "ios::app", "ios::ate"], "ans": "B" },
+  { "id": 244, "q": "What is the purpose of close()?", "options": ["Delete the file", "Close the file after use", "Rename the file", "Read the file"], "ans": "B" },
+  { "id": 245, "q": "Which statement correctly creates an output file stream?", "options": ["ofstream file(\"Marks.txt\");", "ifstream file(\"Marks.txt\");", "fstream file();", "cout file(\"Marks.txt\");"], "ans": "A" },
+  { "id": 246, "q": "Which statement correctly creates an input file stream?", "options": ["ifstream file(\"Marks.txt\");", "ofstream file(\"Marks.txt\");", "cin file(\"Marks.txt\");", "ostream file(\"Marks.txt\");"], "ans": "A" },
+  { "id": 247, "q": "Which statement appends data to an existing file?", "options": ["ofstream file(\"Data.txt\");", "ofstream file(\"Data.txt\", ios::app);", "ifstream file(\"Data.txt\");", "fstream file(\"Data.txt\", ios::in);"], "ans": "B" },
+  { "id": 248, "q": "Which function is commonly used to read an entire line from a text file?", "options": ["getline()", "gets()", "scanf()", "readln()"], "ans": "A" },
+  { "id": 249, "q": "Which function checks whether opening or reading a file failed?", "options": ["fail()", "error()", "check()", "valid()"], "ans": "A" },
+  { "id": 250, "q": "Find the error in ifstream file; file<<\"Hello\";.", "options": ["ifstream cannot write to a file", "Missing semicolon", "File name is missing only", "No error"], "ans": "A" },
+  { "id": 251, "q": "Find the error in ofstream file(\"Data.txt\"); file>>name;.", "options": ["ofstream cannot read from a file", "Missing header file", "Missing namespace", "No error"], "ans": "A" },
+  { "id": 252, "q": "A programmer wants to preserve old data while adding new records. Which file mode should be used?", "options": ["ios::out", "ios::app", "ios::in", "ios::trunc"], "ans": "B" },
+  { "id": 253, "q": "Which statement is true about ios::out?", "options": ["It opens a file for reading.", "It opens a file for writing.", "It always appends data.", "It deletes the file permanently."], "ans": "B" },
+  { "id": 254, "q": "Which statement is true about ios::app?", "options": ["It starts writing from the beginning.", "It adds new data at the end of the file.", "It reads only.", "It renames the file."], "ans": "B" },
+  { "id": 255, "q": "What is the output if the file cannot be opened and if(file.fail()) cout<<\"Error\"; executes?", "options": ["Nothing", "Error", "Compilation Error", "File Deleted"], "ans": "B" },
+  { "id": 256, "q": "Which function is used to delete a file?", "options": ["erase()", "delete()", "remove()", "clear()"], "ans": "C" },
+  { "id": 257, "q": "Find the error in remove(Data.txt);.", "options": ["File name should be enclosed in double quotes.", "remove() is not a C++ function.", "Missing namespace std.", "No error."], "ans": "A" },
+  { "id": 258, "q": "Which header file is commonly included when using remove()?", "options": ["<cstdio>", "<cmath>", "<cstring>", "<vector>"], "ans": "A" },
+  { "id": 259, "q": "A student record system needs to save records permanently. Which concept should be used?", "options": ["Arrays only", "File Handling", "Loops only", "Functions only"], "ans": "B" },
+  { "id": 260, "q": "Which stream object is most suitable for reading marks from \"Marks.txt\"?", "options": ["ifstream", "ofstream", "cout", "cerr"], "ans": "A" },
+  { "id": 261, "q": "Which stream object is most suitable for writing marks to \"Marks.txt\"?", "options": ["ifstream", "ofstream", "cin", "getline"], "ans": "B" },
+  { "id": 262, "q": "Find the error in ofstream file; file.open();.", "options": ["File name is missing in open().", "Missing semicolon.", "open() cannot be used with ofstream.", "No error."], "ans": "A" },
+  { "id": 263, "q": "Which statement correctly checks whether a file opened successfully?", "options": ["if(file)", "if(file.fail())", "if(file.error())", "if(file.good()==false)"], "ans": "A" },
+  { "id": 264, "q": "What is the purpose of getline(file,name);?", "options": ["Write one line to the file.", "Read one complete line from the file.", "Delete one line.", "Rename the file."], "ans": "B" },
+  { "id": 265, "q": "A programmer accidentally opens a file with ios::out instead of ios::app. What is the likely result?", "options": ["New data is appended.", "Existing contents may be overwritten.", "The file becomes read-only.", "Compilation fails."], "ans": "B" },
+  { "id": 266, "q": "Which statement is correct?", "options": ["Every opened file should be closed after use.", "close() deletes the file.", "close() saves the file as a new file.", "close() opens another file."], "ans": "A" },
+  { "id": 267, "q": "Which statement correctly writes an integer variable marks to a file?", "options": ["file>>marks;", "file<<marks;", "cout>>marks;", "cin<<marks;"], "ans": "B" },
+  { "id": 268, "q": "Which statement correctly reads an integer variable marks from a file?", "options": ["file<<marks;", "file>>marks;", "cin<<marks;", "cout>>marks;"], "ans": "B" },
+  { "id": 269, "q": "A programmer wants to read student names containing spaces. Which function is most appropriate?", "options": ["getline()", "cin>>", "scanf()", "gets()"], "ans": "A" },
+  { "id": 270, "q": "Find the error in if(file.fail()) file<<\"Done\"; where file is an ifstream object.", "options": ["ifstream cannot write to a file.", "fail() cannot be used.", "Missing semicolon.", "No error."], "ans": "A" },
+  { "id": 271, "q": "Which statement best explains the purpose of file handling?", "options": ["To store data permanently for future use.", "To speed up loops.", "To replace arrays.", "To create variables automatically."], "ans": "A" },
+  { "id": 272, "q": "Which statement best explains the purpose of a function prototype?", "options": ["It executes the function.", "It informs the compiler about the function before its use.", "It stores the function output.", "It replaces the function definition."], "ans": "B" },
+  { "id": 273, "q": "What is the output of int x=5; if(x>3) if(x<10) cout<<\"A\"; else cout<<\"B\";?", "options": ["A", "B", "AB", "Error"], "ans": "A" },
+  { "id": 274, "q": "Find the error in for(int i=0;i<5;i++); cout<<i;.", "options": ["Missing braces", "Semicolon terminates the loop", "Missing increment", "No error"], "ans": "B" },
+  { "id": 275, "q": "A programmer wants to search an element in an unsorted array of 500 integers. Which technique is appropriate?", "options": ["Binary Search", "Linear Search", "Bubble Sort", "Merge Sort"], "ans": "B" },
+  { "id": 276, "q": "What is the output of int a[]={2,4,6}; cout<<sizeof(a)/sizeof(a[0]);?", "options": ["2", "3", "6", "12"], "ans": "B" },
+  { "id": 277, "q": "Which statement is true about call by reference?", "options": ["A copy of the variable is passed.", "Original variable can be modified.", "Functions cannot return values.", "Parameters become constants."], "ans": "B" },
+  { "id": 278, "q": "Find the error in while(i<=5){cout<<i;}.", "options": ["Missing increment statement", "Missing braces", "Invalid condition", "No error"], "ans": "A" },
+  { "id": 279, "q": "A company wants to permanently save employee records. Which storage method is most suitable?", "options": ["Variables", "Arrays only", "File Handling", "Loops"], "ans": "C" },
+  { "id": 280, "q": "What is the output of int arr[3]={10,20,30}; cout<<arr[1]-arr[0];?", "options": ["10", "20", "30", "-10"], "ans": "A" },
+  { "id": 281, "q": "Which statement correctly passes an array to a function?", "options": ["display(arr,size);", "display(arr[]);", "display[];", "display(array);"], "ans": "A" },
+  { "id": 282, "q": "What is the output of int x=3; switch(x){case 2:cout<<\"A\";break; case 3:cout<<\"B\";}?", "options": ["A", "B", "AB", "Error"], "ans": "B" },
+  { "id": 283, "q": "Find the error in ifstream file(\"Data.txt\"); file<<100;.", "options": ["ifstream cannot write to files", "Missing header file", "Missing namespace", "No error"], "ans": "A" },
+  { "id": 284, "q": "Which loop is guaranteed to execute at least once?", "options": ["for", "while", "do-while", "Nested for"], "ans": "C" },
+  { "id": 285, "q": "A programmer needs to update the original value inside a function. Which technique should be used?", "options": ["Call by Value", "Call by Reference", "Inline Function", "Default Argument"], "ans": "B" },
+  { "id": 286, "q": "What is the output of int a[2][2]={{2,3},{4,5}}; cout<<a[1][1];?", "options": ["2", "3", "4", "5"], "ans": "D" },
+  { "id": 287, "q": "Which statement about Binary Search is correct?", "options": ["It works only on sorted arrays.", "It works only on character arrays.", "It checks every element.", "It is slower than Linear Search for sorted arrays."], "ans": "A" },
+  { "id": 288, "q": "Find the error in int arr[4]={1,2,3,4}; cout<<arr[4];.", "options": ["Invalid declaration", "Index out of range", "Missing semicolon", "No error"], "ans": "B" },
+  { "id": 289, "q": "A programmer needs to repeatedly display a menu until the user chooses Exit. Which loop is the most appropriate?", "options": ["if", "do-while", "switch", "goto"], "ans": "B" },
+  { "id": 290, "q": "What is the output of int x=4; cout<<(x%2==0?\"Yes\":\"No\");?", "options": ["Yes", "No", "4", "Error"], "ans": "A" },
+  { "id": 291, "q": "Which statement best explains modular programming?", "options": ["Writing the entire program in one function.", "Dividing a program into smaller reusable functions.", "Using only loops.", "Using only arrays."], "ans": "B" },
+  { "id": 292, "q": "A software house wants different programmers to work on separate parts of a project without affecting each other's code. Which C++ feature best supports this approach?", "options": ["Arrays", "Functions", "goto statement", "Nested loops"], "ans": "B" },
+  { "id": 293, "q": "A college wants to store marks of 80 students in one subject. Which data structure is most suitable?", "options": ["80 integer variables", "One integer array", "One switch statement", "One character variable"], "ans": "B" },
+  { "id": 294, "q": "A programmer is searching for an employee ID in an unsorted employee list. Which searching technique should be preferred?", "options": ["Binary Search", "Linear Search", "Bubble Sort", "Selection Sort"], "ans": "B" },
+  { "id": 295, "q": "An application frequently searches products in a sorted inventory list. Which searching technique provides better efficiency?", "options": ["Linear Search", "Binary Search", "Sequential Traversal", "Nested Loops"], "ans": "B" },
+  { "id": 296, "q": "A developer wants to store students' marks for five different subjects. Which data structure is the most appropriate?", "options": ["1D Array", "2D Array", "Function", "Structure"], "ans": "B" },
+  { "id": 297, "q": "A function is written to calculate income tax and is called from different parts of the program. Which programming principle is demonstrated?", "options": ["Inheritance", "Code Reusability", "Dynamic Memory Allocation", "Encapsulation"], "ans": "B" },
+  { "id": 298, "q": "A programmer accidentally modifies the original variable inside a function when it should remain unchanged. Which parameter passing method should have been used?", "options": ["Call by Reference", "Call by Value", "Global Variable", "Static Variable"], "ans": "B" },
+  { "id": 299, "q": "A university wants to permanently store students' attendance records so they remain available after the program closes. Which feature should be used?", "options": ["Variables", "Arrays", "File Handling", "Loops"], "ans": "C" },
+  { "id": 300, "q": "A programmer needs to repeatedly ask the user for a valid password until it is entered correctly. Which loop is the most suitable?", "options": ["for loop", "while loop", "do-while loop", "switch statement"], "ans": "C" },
+  { "id": 301, "q": "Which situation is most appropriate for using a switch statement instead of multiple if-else statements?", "options": ["Checking whether a number is positive", "Comparing floating-point ranges", "Selecting one option from a fixed menu", "Finding the largest of three numbers"], "ans": "C" },
+  { "id": 302, "q": "A teacher wants to calculate the average marks of a class. Which combination is the most appropriate?", "options": ["Arrays and Loops", "Functions only", "Decision statements only", "File Handling only"], "ans": "A" },
+  { "id": 303, "q": "Which programming practice makes a program easier to test, maintain, and debug?", "options": ["Using one large main() function", "Dividing the program into small functions", "Using global variables everywhere", "Avoiding comments"], "ans": "B" },
+  { "id": 304, "q": "A programmer wants to process every element of an array exactly once. Which technique is the best choice?", "options": ["Nested switch statements", "Loop traversal", "Recursion without a base case", "goto statement"], "ans": "B" },
+  { "id": 305, "q": "A company stores customer information in a text file. Before reading the file, what should be checked?", "options": ["Whether the file opened successfully", "Whether the program compiled", "Whether the array size is correct", "Whether the loop has executed"], "ans": "A" },
+  { "id": 306, "q": "Which situation best demonstrates the use of recursion?", "options": ["Printing the numbers from 1 to 10 using a for loop", "A function repeatedly calling itself until a stopping condition is met", "Using nested loops to print a pattern", "Reading values from an array"], "ans": "B" },
+  { "id": 307, "q": "A programmer wants several functions to use the same array without creating duplicate copies. Which approach is most suitable?", "options": ["Pass the array as a function parameter", "Declare separate arrays in every function", "Create new arrays each time", "Use only global loops"], "ans": "A" },
+  { "id": 308, "q": "A menu-driven program has six fixed options selected by the user. Which control structure makes the code more readable?", "options": ["Nested if-else", "switch statement", "while loop", "Recursion"], "ans": "B" },
+  { "id": 309, "q": "A developer wants to add new records without deleting existing records in a file. Which file mode should be selected?", "options": ["ios::in", "ios::out", "ios::app", "ios::binary"], "ans": "C" },
+  { "id": 310, "q": "Which feature of C++ helps reduce repeated code and improves maintainability?", "options": ["Arrays", "Functions", "Comments", "Variables"], "ans": "B" },
+  { "id": 311, "q": "Which statement best describes the advantage of modular programming?", "options": ["It increases memory usage.", "It divides a large problem into smaller manageable modules.", "It removes the need for loops.", "It eliminates the use of functions."], "ans": "B" },
+  { "id": 312, "q": "Which situation is most appropriate for using a function instead of writing the same code multiple times?", "options": ["When the code is executed only once.", "When the same task is repeated in different parts of the program.", "When only one variable is used.", "When the program has no input."], "ans": "B" },
+  { "id": 313, "q": "A programmer wants to prevent accidental modification of an original variable inside a function. Which approach should be used?", "options": ["Call by Reference", "Call by Value", "Global Variable", "Static Variable"], "ans": "B" },
+  { "id": 314, "q": "Which practice improves the readability of a program containing several loops and conditions?", "options": ["Using meaningful function names", "Declaring all variables globally", "Avoiding comments completely", "Using goto statements"], "ans": "A" },
+  { "id": 315, "q": "A program requires storing the monthly sales of 12 months. Which declaration is the most suitable?", "options": ["int sales;", "int sales[12];", "int sales[2][6];", "float sales();"], "ans": "B" },
+  { "id": 316, "q": "A programmer needs to display all values stored in an array. Which approach is most efficient?", "options": ["Print each element individually.", "Use a loop to traverse the array.", "Use multiple switch statements.", "Declare additional arrays."], "ans": "B" },
+  { "id": 317, "q": "A school stores marks in a 2D array where rows represent students and columns represent subjects. What does matrix[3][2] represent?", "options": ["Fourth student, third subject", "Third student, second subject", "Third student, fourth subject", "Second student, third subject"], "ans": "A" },
+  { "id": 318, "q": "Which statement about arrays is correct?", "options": ["All elements must have the same data type.", "Every element may have a different data type.", "Arrays automatically resize in C++.", "Arrays cannot store characters."], "ans": "A" },
+  { "id": 319, "q": "A programmer needs to repeatedly read records from a file until all records have been processed. Which approach is most appropriate?", "options": ["Read only the first record.", "Continue reading until the end of the file is reached.", "Use a switch statement.", "Open the file after every record."], "ans": "B" },
+  { "id": 320, "q": "Why is it important to close a file after completing file operations?", "options": ["To reduce program size", "To ensure resources are released and data is properly saved", "To increase array size", "To speed up loops"], "ans": "B" },
+  { "id": 321, "q": "A programmer uses Binary Search on an unsorted array. What is the most likely outcome?", "options": ["The search always succeeds.", "The result may be incorrect.", "The array becomes sorted automatically.", "Compilation fails."], "ans": "B" },
+  { "id": 322, "q": "Which statement best describes recursion?", "options": ["A loop inside another loop", "A function calling itself until a stopping condition is met", "A function without parameters", "A function returning no value"], "ans": "B" },
+  { "id": 323, "q": "Which situation best justifies using a 2D array?", "options": ["Storing one student's age", "Storing marks of multiple students in multiple subjects", "Storing a single integer", "Storing one file name"], "ans": "B" },
+  { "id": 324, "q": "Which C++ feature allows one function to be reused by different parts of the program?", "options": ["Variables", "Functions", "Operators", "Comments"], "ans": "B" },
+  { "id": 325, "q": "A programmer wants to calculate the total marks of a class. Which combination is most appropriate?", "options": ["Array and loop", "switch statement only", "Function prototype only", "File mode only"], "ans": "A" },
+  { "id": 326, "q": "Which statement is true regarding Linear Search?", "options": ["It can be applied directly to unsorted arrays.", "It always requires sorted data.", "It checks only the middle element.", "It divides the array into halves."], "ans": "A" },
+  { "id": 327, "q": "A function should stop calling itself after reaching a specific condition. What is this condition called?", "options": ["Recursive parameter", "Base case", "Default argument", "Reference value"], "ans": "B" },
+  { "id": 328, "q": "A programmer wants to preserve existing file contents while adding new information. Which file mode should be used?", "options": ["ios::out", "ios::in", "ios::app", "ios::trunc"], "ans": "C" },
+  { "id": 329, "q": "Which statement best explains why loops are preferred over writing repeated statements?", "options": ["Loops reduce code duplication.", "Loops increase memory usage.", "Loops replace arrays.", "Loops remove the need for functions."], "ans": "A" },
+  { "id": 330, "q": "A programmer is validating user input until a correct value is entered. Which loop is generally the most suitable?", "options": ["if statement", "do-while loop", "switch statement", "goto statement"], "ans": "B" },
+  { "id": 331, "q": "Which programming principle is achieved by dividing a large problem into several smaller functions?", "options": ["Sequential Programming", "Modular Programming", "Dynamic Allocation", "Operator Overloading"], "ans": "B" },
+  { "id": 332, "q": "Which data type is most suitable for storing a student's GPA such as 3.78?", "options": ["int", "float", "char", "bool"], "ans": "B" },
+  { "id": 333, "q": "What is the value of x after executing int x = 10; x++;?", "options": ["9", "10", "11", "12"], "ans": "C" },
+  { "id": 334, "q": "If int a = 5; int b = ++a;, what will be the value of b?", "options": ["5", "6", "4", "Undefined"], "ans": "B" },
+  { "id": 335, "q": "If int a = 5; int b = a++;, what are the values of a and b after execution?", "options": ["a = 5, b = 5", "a = 6, b = 6", "a = 6, b = 5", "a = 5, b = 6"], "ans": "C" },
+  { "id": 336, "q": "Which operator is used to find the remainder after division?", "options": ["/", "%", "*", "//"], "ans": "B" },
+  { "id": 337, "q": "Which expression correctly checks whether x is between 10 and 20 (inclusive)?", "options": ["x>=10 && x<=20", "x>=10 || x<=20", "x==10 && x==20", "x>10 || x<20"], "ans": "A" },
+  { "id": 338, "q": "A programmer wants to increase a variable by 5. Which statement is equivalent to x = x + 5;?", "options": ["x++;", "x += 5;", "x =+ 5;", "++5;"], "ans": "B" },
+  { "id": 339, "q": "Which operator has the highest precedence among the following?", "options": ["+", "*", "&&", "||"], "ans": "B" },
+  { "id": 340, "q": "What is the result of (8 > 5) && (3 < 2)?", "options": ["true", "false", "1", "Compilation Error"], "ans": "B" },
+  { "id": 341, "q": "Which data type stores only two possible values?", "options": ["char", "bool", "float", "double"], "ans": "B" },
+  { "id": 342, "q": "A programmer wants to compare two values for equality. Which operator should be used?", "options": ["=", "==", "!=", "<="], "ans": "B" },
+  { "id": 343, "q": "Which statement about the assignment operator (=) is correct?", "options": ["It compares two values.", "It assigns a value to a variable.", "It checks logical equality.", "It performs division."], "ans": "B" },
+  { "id": 344, "q": "A program needs to store the grade 'A'. Which data type is most appropriate?", "options": ["int", "float", "char", "bool"], "ans": "C" },
+  { "id": 345, "q": "Which loop is most suitable when the number of iterations is known before execution?", "options": ["while", "do-while", "for", "switch"], "ans": "C" },
+  { "id": 346, "q": "A programmer writes the same calculation in five different places. Which feature should be used to improve the program?", "options": ["Arrays", "Functions", "goto", "switch"], "ans": "B" },
+  { "id": 347, "q": "Which data structure is most appropriate for storing the ages of 100 students?", "options": ["100 separate variables", "int ages[100];", "One float variable", "One function"], "ans": "B" },
+  { "id": 348, "q": "A company stores product IDs in sorted order and performs frequent searches. Which searching method is preferred?", "options": ["Linear Search", "Binary Search", "Nested Loops", "Selection Sort"], "ans": "B" },
+  { "id": 349, "q": "A programmer wants to keep previous file contents while adding new records. Which file mode should be used?", "options": ["ios::out", "ios::in", "ios::app", "ios::trunc"], "ans": "C" },
+  { "id": 350, "q": "Which statement best describes the purpose of using arrays and functions together?", "options": ["Arrays replace functions.", "Functions process array data efficiently without repeating code.", "Arrays eliminate loops.", "Functions automatically sort arrays."], "ans": "B" },
+  { "id": 351, "q": "Which statement best reflects good programming practice in C++?", "options": ["Write the entire program inside main().", "Divide the program into logical functions, use meaningful variable names, and choose appropriate data structures.", "Use global variables for every task.", "Avoid comments and modular design."], "ans": "B" }
+
+
+
+        ];
+
+        // Active working copy of MCQ data (mutable for shuffling)
+        let mcqData = JSON.parse(JSON.stringify(rawMcqData));
+
+        const pageSize = 50;
+        let currentPage = 1;
+        const optionLetters = ['A', 'B', 'C', 'D', 'E'];
+        const userAnswers = {};
+
+        function getPageCount() {
+            return Math.max(1, Math.ceil(mcqData.length / pageSize));
+        }
+
+function renderPage(page) {
+    // 1. Automatically scroll to top when changing pages
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    currentPage = page;
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = Math.min(startIndex + pageSize, mcqData.length);
+    const pageData = mcqData.slice(startIndex, endIndex);
+
+    let correctCount = 0;
+
+    pageData.forEach((mcq, displayIdx) => {
+        const card = document.createElement('div');
+        card.className = 'mcq-card';
+        
+        // 2. Clean title without showing (ID: X)
+        const qTitle = document.createElement('div');
+        qTitle.className = 'question-text';
+        qTitle.innerText = `Q${startIndex + displayIdx + 1}. ${mcq.q}`;
+        card.appendChild(qTitle);
+
+        const optsList = document.createElement('ul');
+        optsList.className = 'options-list';
+        
+        mcq.options.forEach((optText, idx) => {
+            const letter = optionLetters[idx];
+            const optItem = document.createElement('li');
+            optItem.className = 'option-item';
+            optItem.innerHTML = `<span class="opt-letter">${letter}.</span> ${optText}`;
+
+            const userSelection = userAnswers[mcq.id];
+            if (userSelection) {
+                optItem.classList.add('disabled');
+                if (letter === mcq.ans) {
+                    optItem.classList.add('correct');
+                }
+                if (userSelection === letter && userSelection !== mcq.ans) {
+                    optItem.classList.add('incorrect');
+                }
+            } else {
+                optItem.onclick = () => selectOption(mcq.id, letter, mcq.ans, card);
+            }
+
+            optsList.appendChild(optItem);
+        });
+
+        if (userAnswers[mcq.id] && userAnswers[mcq.id] === mcq.ans) {
+            correctCount++;
+        }
+
+        card.appendChild(optsList);
+        container.appendChild(card);
+    });
+
+    // Update UI Counters
+    updatePageStats(correctCount, pageData.length);
+    updateOverallScore();
+
+    const totalPages = getPageCount();
+    document.getElementById('page-select').value = page;
+    document.getElementById('prev-btn').disabled = (page === 1);
+    document.getElementById('prev-btn-bottom').disabled = (page === 1);
+    document.getElementById('next-btn').disabled = (page === totalPages);
+    document.getElementById('next-btn-bottom').disabled = (page === totalPages);
+
+    document.getElementById('total-mcqs-count').innerText = mcqData.length;
+}
+
+        function selectOption(qId, selectedLetter, correctLetter, cardElement) {
+            if (userAnswers[qId]) return;
+
+            userAnswers[qId] = selectedLetter;
+            const items = cardElement.querySelectorAll('.option-item');
+
+            items.forEach((item, idx) => {
+                item.classList.add('disabled');
+                const letter = optionLetters[idx];
+                if (letter === correctLetter) {
+                    item.classList.add('correct');
+                }
+                if (letter === selectedLetter && selectedLetter !== correctLetter) {
+                    item.classList.add('incorrect');
+                }
+            });
+
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, mcqData.length);
+            const pageData = mcqData.slice(startIndex, endIndex);
+            
+            let correctCount = 0;
+            pageData.forEach(mcq => {
+                if (userAnswers[mcq.id] === mcq.ans) {
+                    correctCount++;
+                }
+            });
+
+            updatePageStats(correctCount, pageData.length);
+            updateOverallScore();
+        }
+
+        function updatePageStats(correctCount, totalOnPage) {
+            document.getElementById('page-score').innerText = correctCount;
+            document.getElementById('page-total').innerText = totalOnPage;
+            
+            const percentage = totalOnPage > 0 ? Math.round((correctCount / totalOnPage) * 100) : 0;
+            document.getElementById('page-percentage').innerText = `${percentage}%`;
+        }
+
+        function updateOverallScore() {
+            let correctCount = 0;
+            mcqData.forEach(mcq => {
+                if (userAnswers[mcq.id] === mcq.ans) {
+                    correctCount++;
+                }
+            });
+            document.getElementById('overall-score').innerText = correctCount;
+        }
+
+        // Feature 1: Reset Answers on Current Page
+        function resetCurrentPage() {
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, mcqData.length);
+            const pageData = mcqData.slice(startIndex, endIndex);
+
+            pageData.forEach(mcq => {
+                delete userAnswers[mcq.id];
+            });
+
+            renderPage(currentPage);
+        }
+
+        // Feature 2: Shuffle Question Order AND Option Sequence for Current Page
+        function shuffleCurrentPage() {
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, mcqData.length);
+            
+            // Extract current page slice
+            let pageSlice = mcqData.slice(startIndex, endIndex);
+
+            // Fisher-Yates shuffle algorithm
+            function fisherYates(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            // 1. Shuffle question order for current page slice
+            fisherYates(pageSlice);
+
+            // 2. Shuffle option order for each question on this page
+            pageSlice.forEach(mcq => {
+                // Clear any active answer selection for reshuffled items
+                delete userAnswers[mcq.id];
+
+                // Convert letter answer ("A", "B", etc.) to index
+                const correctIdx = optionLetters.indexOf(mcq.ans);
+                
+                // Map options with a flag tracking the correct answer
+                let mappedOptions = mcq.options.map((optText, idx) => ({
+                    text: optText,
+                    isCorrect: idx === correctIdx
+                }));
+
+                // Shuffle the options
+                fisherYates(mappedOptions);
+
+                // Assign back shuffled text and find new correct letter code
+                mcq.options = mappedOptions.map(o => o.text);
+                const newCorrectIdx = mappedOptions.findIndex(o => o.isCorrect);
+                mcq.ans = optionLetters[newCorrectIdx];
+            });
+
+            // Replace current page slice back into main mcqData array
+            mcqData.splice(startIndex, pageSlice.length, ...pageSlice);
+
+            // Re-render current page view
+            renderPage(currentPage);
+        }
+
+        function nextPage() {
+            if (currentPage < getPageCount()) {
+                renderPage(currentPage + 1);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                renderPage(currentPage - 1);
+            }
+        }
+
+        function goToPage(page) {
+            renderPage(parseInt(page));
+        }
+
+        // Load Page 1 on initial boot
+        renderPage(1);
+    </script>
+</body>
+</html>
